@@ -39,7 +39,6 @@ except LookupError:
 
 app = FastAPI(title="SafeSteps AI Engine", version="3.0.0")
 
-# ── numpy → plain Python serialization fix (Python 3.13 + newer numpy) ──────
 def _sanitize(obj):
     """
     Recursively convert numpy scalars/bools to native Python types so
@@ -68,7 +67,7 @@ app.add_middleware(
 
 
 # ============================================
-# STAGE TEMPLATES — the core fix
+# STAGE TEMPLATES 
 # Each scenario type has a full 7-arc narrative
 # Keys: topic keywords → arc list [stage_1..stage_7]
 # ============================================
@@ -514,7 +513,7 @@ class DecisionTreeEngine:
 
 
 # ============================================
-# 2. AI ENGINE 2: NLP SCENARIO GENERATOR  (FIXED)
+# 2. AI ENGINE 2: NLP SCENARIO GENERATOR  
 # ============================================
 class NLPGenerator:
     """NLP-based scenario generation — now always produces 6-7 full stages"""
@@ -762,7 +761,7 @@ class ScenarioRequest(BaseModel):
     age: int = Field(default=10, ge=8, le=14)
     user_id: Optional[str] = None
     difficulty: Optional[float] = None
-    num_stages: int = Field(default=7, ge=6, le=7)  # ← NEW: ask for 6 or 7 stages
+    num_stages: int = Field(default=7, ge=6, le=7)  
 
 class DecisionRequest(BaseModel):
     user_id: str
@@ -777,7 +776,7 @@ class UserHistory(BaseModel):
 
 
 # ------------------------------
-# ENDPOINT 1: Generate AI Scenario  (FIXED)
+# ENDPOINT 1: Generate AI Scenario  
 # ------------------------------
 @app.post("/api/generate-scenario")
 async def generate_scenario(request: ScenarioRequest):
