@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SafeSteps — Child Safety Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  
+/* ============ DESIGN TOKENS ============ */
+:root {
+  --sky: #e8f4fd;
+  --navy: #1a3a6b;
+  --navy-dark: #0f2347;
+  --blue: #2563eb;
+  --blue-light: #3b82f6;
+  --teal: #0ea5e9;
+  --green: #22c55e;
+  --green-dark: #15803d;
+  --yellow: #fbbf24;
+  --orange: #f97316;
+  --red: #ef4444;
+  --purple: #a855f7;
+  --pink: #ec4899;
+  --white: #ffffff;
+  --cream: #fffbf0;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-400: #94a3b8;
+  --gray-600: #475569;
+  --gray-800: #1e293b;
+  --shadow-card: 0 4px 0px rgba(0,0,0,0.15);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --radius-xl: 28px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--sky);
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--gray-800);
+}
+
+/* ============ UTILITY ============ */
+.hidden { display: none !important; }
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ============ CLOUDS BACKGROUND ============ */
+.bg-clouds {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.cloud {
+  position: absolute;
+  background: white;
+  border-radius: 50px;
+  opacity: 0.6;
+  animation: drift linear infinite;
+}
+.cloud::before, .cloud::after {
+  content: '';
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+}
+.cloud:nth-child(1) { width:120px;height:40px;top:8%;left:-120px;animation-duration:25s;animation-delay:0s; }
+.cloud:nth-child(1)::before { width:60px;height:60px;top:-30px;left:20px; }
+.cloud:nth-child(1)::after { width:40px;height:40px;top:-20px;left:55px; }
+.cloud:nth-child(2) { width:80px;height:28px;top:18%;left:-80px;opacity:0.4;animation-duration:35s;animation-delay:8s; }
+.cloud:nth-child(2)::before { width:40px;height:40px;top:-20px;left:10px; }
+.cloud:nth-child(3) { width:150px;height:50px;top:5%;left:-150px;opacity:0.3;animation-duration:45s;animation-delay:18s; }
+.cloud:nth-child(3)::before { width:70px;height:70px;top:-35px;left:30px; }
+.cloud:nth-child(3)::after { width:50px;height:50px;top:-25px;left:80px; }
+@keyframes drift { from { left: -200px; } to { left: 110%; } }
+
+/* ============ TOP BAR ============ */
+.topbar {
+  background: var(--navy);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+}
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar-shield {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--yellow), var(--orange));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+  flex-shrink: 0;
+}
+.topbar-text .brand-name {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 20px;
+  color: white;
+  line-height: 1;
+  letter-spacing: 0.5px;
+}
+.topbar-text .brand-sub {
+  font-size: 10px;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.topbar-badge {
+  background: rgba(251,191,36,0.2);
+  border: 1px solid rgba(251,191,36,0.5);
+  color: var(--yellow);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+
+/* ============ LANDING SCREEN ============ */
+#landingScreen {
+  background: linear-gradient(180deg, #c8e8ff 0%, #e8f4fd 40%, #d4f5d4 100%);
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 28px 20px 0;
+}
+.hero-award {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  border: 2px solid var(--navy);
+  border-radius: 30px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 0 var(--navy);
+  margin-bottom: 20px;
+}
+.hero-award .dot { width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+
+.hero-title {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: clamp(36px, 9vw, 60px);
+  line-height: 1.1;
+  color: var(--navy-dark);
+  margin-bottom: 12px;
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.08);
+}
+.hero-title .highlight {
+  color: var(--blue);
+  display: inline-block;
+  position: relative;
+}
+.hero-title .highlight::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--yellow);
+  border-radius: 4px;
+  z-index: -1;
+}
+
+.hero-desc {
+  font-size: 15px;
+  color: var(--gray-600);
+  max-width: 360px;
+  margin: 0 auto 24px;
+  line-height: 1.6;
+  font-weight: 600;
+}
+
+/* Characters row */
+.characters-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0;
+  margin: 0 auto 0;
+  max-width: 360px;
+  position: relative;
+}
+.character {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: float ease-in-out infinite;
+}
+.character:nth-child(1) { animation-duration: 3.2s; animation-delay: 0s; }
+.character:nth-child(2) { animation-duration: 2.8s; animation-delay: 0.5s; }
+.character:nth-child(3) { animation-duration: 3.5s; animation-delay: 1s; }
+.character:nth-child(4) { animation-duration: 2.5s; animation-delay: 0.3s; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+.char-bubble {
+  width: clamp(70px,18vw,90px);
+  height: clamp(70px,18vw,90px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(30px,8vw,42px);
+  border: 3px solid white;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.15), 0 8px 20px rgba(0,0,0,0.1);
+  position: relative;
+}
+.char-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--navy);
+  margin-top: 6px;
+  background: white;
+  padding: 2px 8px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-card);
+}
+.c1 { background: linear-gradient(135deg, #fde68a, #f59e0b); }
+.c2 { background: linear-gradient(135deg, #a7f3d0, #10b981); }
+.c3 { background: linear-gradient(135deg, #bfdbfe, #3b82f6); }
+.c4 { background: linear-gradient(135deg, #f9a8d4, #ec4899); }
+
+/* Ground strip */
+.ground-strip {
+  background: linear-gradient(180deg, #a8e063 0%, #56ab2f 100%);
+  padding: 12px 0 0;
+  position: relative;
+  margin-top: -2px;
+}
+.ground-deco {
+  display: flex;
+  justify-content: space-around;
+  font-size: 20px;
+  padding-bottom: 4px;
+}
+
+/* STATS BAR */
+.stats-bar {
+  background: var(--navy);
+  display: flex;
+  justify-content: space-around;
+  padding: 14px 10px;
+  position: relative;
+  z-index: 1;
+}
+.stat-item {
+  text-align: center;
+  flex: 1;
+}
+.stat-item + .stat-item {
+  border-left: 1px solid rgba(255,255,255,0.15);
+}
+.stat-num {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 22px;
+  color: var(--yellow);
+  display: block;
+  line-height: 1;
+}
+.stat-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+/* HOW IT WORKS */
+.section {
+  padding: 28px 16px;
+  position: relative;
+  z-index: 1;
+}
+.section-tag {
+  display: inline-block;
+  background: var(--navy);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+.section-title {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: clamp(22px, 6vw, 30px);
+  color: var(--navy-dark);
+  margin-bottom: 20px;
+}
+
+/* Steps */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.step-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+  border: 2px solid var(--gray-100);
+}
+.step-num {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 22px;
+  flex-shrink: 0;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+}
+.s1bg { background: linear-gradient(135deg, #fde68a, #f59e0b); color: white; }
+.s2bg { background: linear-gradient(135deg, #a7f3d0, #10b981); color: white; }
+.s3bg { background: linear-gradient(135deg, #bfdbfe, #3b82f6); color: white; }
+.s4bg { background: linear-gradient(135deg, #f9a8d4, #ec4899); color: white; }
+.step-info .step-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--navy);
+}
+.step-info .step-desc {
+  font-size: 12px;
+  color: var(--gray-400);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Topic cards */
+.topics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.topic-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 16px 12px;
+  text-align: center;
+  cursor: pointer;
+  border: 3px solid transparent;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+}
+.topic-card:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.1); }
+.topic-icon { font-size: 36px; display: block; margin-bottom: 8px; }
+.topic-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.3;
+}
+.topic-stages {
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  display: inline-block;
+}
+.tc1 { border-color: #f59e0b; background: #fffbeb; }
+.tc1 .topic-stages { background: #fde68a; color: #92400e; }
+.tc2 { border-color: #3b82f6; background: #eff6ff; }
+.tc2 .topic-stages { background: #bfdbfe; color: #1e3a8a; }
+.tc3 { border-color: #10b981; background: #f0fdf4; }
+.tc3 .topic-stages { background: #a7f3d0; color: #064e3b; }
+.tc4 { border-color: #a855f7; background: #faf5ff; }
+.tc4 .topic-stages { background: #e9d5ff; color: #581c87; }
+.tc5 { border-color: #f97316; background: #fff7ed; }
+.tc5 .topic-stages { background: #fed7aa; color: #7c2d12; }
+.tc6 { border-color: #ec4899; background: #fdf2f8; }
+.tc6 .topic-stages { background: #fbcfe8; color: #831843; }
+
+/* CTA Button */
+.btn-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  color: white;
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+  border: none;
+  border-radius: var(--radius);
+  padding: 16px 28px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #1d4ed8, 0 8px 20px rgba(37,99,235,0.35);
+  transition: all 0.15s;
+  -webkit-appearance: none;
+}
+.btn-cta:active { transform: translateY(3px); box-shadow: 0 2px 0 #1d4ed8, 0 4px 10px rgba(37,99,235,0.2); }
+.btn-cta .arrow {
+  width: 32px;
+  height: 32px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  color: var(--navy);
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--gray-200);
+  transition: all 0.15s;
+}
+.btn-ghost:active { transform: translateY(2px); box-shadow: none; }
+
+/* Official badge strip */
+.official-strip {
+  background: var(--navy-dark);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+.official-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.official-icon { font-size: 20px; }
+.official-text .ot-name { font-size: 11px; font-weight: 800; color: white; }
+.official-text .ot-sub { font-size: 10px; color: rgba(255,255,255,0.45); }
+
+/* ============ SCENARIO SELECTION SCREEN ============ */
+#selectionScreen {
+  background: var(--sky);
+}
+.screen-header {
+  background: var(--navy);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.back-btn {
+  width: 36px;
+  height: 36px;
+  background: rgba(255,255,255,0.15);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.screen-header-text .sh-title {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 20px;
+  color: white;
+}
+.screen-header-text .sh-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+  font-weight: 600;
+}
+
+/* Tab bar */
+.tab-bar {
+  background: var(--navy-dark);
+  display: flex;
+  padding: 8px 12px;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-pill {
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  border-radius: 20px;
+  color: rgba(255,255,255,0.6);
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.tab-pill.active {
+  background: var(--yellow);
+  color: var(--navy-dark);
+}
+.tab-content { display: none; flex: 1; overflow-y: auto; }
+.tab-content.active { display: block; }
+
+/* Scenario cards */
+.sc-list {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sc-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 3px solid transparent;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+.sc-card.selected {
+  border-color: var(--blue);
+  background: #eff6ff;
+  box-shadow: 0 4px 0 var(--blue);
+}
+.sc-card:active { transform: translateY(2px); }
+.sc-emoji-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+}
+.sc-info { flex: 1 }
+.sc-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--gray-400); }
+.sc-name { font-family: 'Fredoka One', sans-serif; font-size: 17px; color: var(--navy); margin: 2px 0 4px; }
+.sc-desc { font-size: 12px; color: var(--gray-600); font-weight: 600; line-height: 1.4; }
+.sc-meta { display: flex; gap: 6px; margin-top: 6px; }
+.sc-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--gray-100);
+  color: var(--gray-600);
+}
+.sc-badge.played { background: #dcfce7; color: var(--green-dark); }
+.sc-badge.new-tag { background: #fee2e2; color: #dc2626; }
+.sc-check {
+  width: 28px; height: 28px;
+  background: var(--blue);
+  border-radius: 50%;
+  color: white;
+  font-size: 14px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sc-card.selected .sc-check { display: flex; }
+
+/* AI Generate tab */
+.ai-section { padding: 16px; }
+.ai-header-card {
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.ai-header-card::before {
+  content: '✨';
+  position: absolute;
+  font-size: 80px;
+  opacity: 0.07;
+  top: -10px;
+  right: -10px;
+}
+.ai-hc-title {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 22px;
+  color: white;
+  margin-bottom: 6px;
+}
+.ai-hc-sub { font-size: 12px; color: rgba(255,255,255,0.65); font-weight: 600; }
+.ai-algorithms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 12px;
+}
+.algo-chip {
+  background: rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.85);
+}
+
+.ai-topics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ai-topic-btn {
+  background: white;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--navy);
+  transition: all 0.15s;
+  box-shadow: 0 3px 0 var(--gray-200);
+}
+.ai-topic-btn:active, .ai-topic-btn.selected {
+  background: #eff6ff;
+  border-color: var(--blue);
+  box-shadow: 0 3px 0 var(--blue);
+  color: var(--blue);
+}
+.ai-topic-btn .at-emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+.custom-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+.custom-input:focus { border-color: var(--blue); }
+
+.btn-generate {
+  width: 100%;
+  background: linear-gradient(135deg, var(--green), var(--green-dark));
+  color: white;
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 18px;
+  border: none;
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #14532d;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-generate:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-generate:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+
+.loading-card {
+  display: none;
+  background: white;
+  border-radius: var(--radius);
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+  margin-top: 12px;
+}
+.loading-card.visible { display: block; }
+.loader-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--gray-200);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-step { font-size: 13px; font-weight: 700; color: var(--navy); }
+.loading-dots::after { content: ''; animation: dots 1.5s steps(4,end) infinite; }
+@keyframes dots { 0%{content:''} 25%{content:'.'} 50%{content:'..'} 75%{content:'...'} }
+
+/* Generated list */
+.generated-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.gen-card {
+  background: white;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 2px solid transparent;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.06);
+  cursor: pointer;
+}
+.gen-card.selected { border-color: var(--blue); background: #eff6ff; }
+.gen-emoji { font-size: 28px; }
+.gen-info { flex: 1; }
+.gen-name { font-size: 14px; font-weight: 800; color: var(--navy); }
+.gen-topic { font-size: 11px; color: var(--gray-400); font-weight: 600; }
+.gen-date { font-size: 10px; color: var(--gray-400); margin-top: 2px; }
+.gen-ai-badge { background: var(--teal); color: white; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+
+/* Bottom play bar */
+.play-bar {
+  background: white;
+  border-top: 2px solid var(--gray-100);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+}
+.play-info { font-size: 13px; font-weight: 700; color: var(--gray-600); flex: 1; }
+.play-info strong { color: var(--navy); }
+.btn-play {
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  color: white;
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px 20px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #1d4ed8;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.btn-play:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-play:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+
+/* History tab */
+.history-list { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.hist-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.06);
+}
+.hist-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.hist-name { font-size: 14px; font-weight: 800; color: var(--navy); }
+.hist-score {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 16px;
+  padding: 2px 12px;
+  border-radius: 20px;
+}
+.hs-great { background: #dcfce7; color: var(--green-dark); }
+.hs-ok { background: #fef9c3; color: #713f12; }
+.hs-bad { background: #fee2e2; color: #dc2626; }
+.hist-meta { font-size: 11px; color: var(--gray-400); font-weight: 600; margin-bottom: 10px; }
+.hist-btns { display: flex; gap: 8px; }
+.btn-hist {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+}
+.btn-replay-h { background: var(--navy); color: white; }
+.btn-delete-h { background: #fee2e2; color: #dc2626; }
+.history-empty { padding: 40px 20px; text-align: center; }
+.history-empty .he-icon { font-size: 48px; display: block; margin-bottom: 12px; }
+.history-empty .he-text { font-family: 'Fredoka One', sans-serif; font-size: 20px; color: var(--navy); margin-bottom: 6px; }
+.history-empty .he-sub { font-size: 13px; color: var(--gray-400); font-weight: 600; }
+.hist-clear { width: 100%; background: #fee2e2; color: #dc2626; border: none; border-radius: var(--radius-sm); padding: 10px; font-size: 13px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+
+/* ============ GAME SCREEN ============ */
+#gameScreen {
+  background: var(--sky);
+}
+.game-header {
+  background: var(--navy);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.game-stage-pill {
+  background: rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.9);
+}
+.game-score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 18px;
+  color: var(--yellow);
+}
+.game-progress {
+  background: rgba(255,255,255,0.15);
+  height: 6px;
+  border-radius: 3px;
+  flex: 1;
+  overflow: hidden;
+}
+.game-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--green));
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+.btn-exit-game {
+  background: rgba(239,68,68,0.2);
+  border: 1px solid rgba(239,68,68,0.4);
+  color: #fca5a5;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Scene illustration */
+.scene-box {
+  width: 100%;
+  height: 180px;
+  position: relative;
+  overflow: hidden;
+  background: var(--navy-dark);
+}
+.scene-box canvas { width: 100%; height: 100%; display: block; }
+
+/* Scenario card */
+.scenario-bubble {
+  background: var(--navy);
+  margin: 12px;
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+}
+.scenario-bubble::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 28px;
+  border: 10px solid transparent;
+  border-bottom-color: var(--navy);
+  border-top: none;
+}
+.sb-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(251,191,36,0.2);
+  border: 1px solid rgba(251,191,36,0.4);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--yellow);
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+.sb-text {
+  font-size: 14px;
+  color: rgba(255,255,255,0.92);
+  line-height: 1.65;
+  font-weight: 600;
+}
+.sb-emoji { font-size: 20px; margin-right: 4px; vertical-align: -2px; }
+
+/* Choices */
+.choices-area { padding: 4px 12px 16px; }
+.choices-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--navy);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.choices-label::after { content:''; flex:1; height:2px; background:var(--gray-200); border-radius:2px; }
+
+.choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: white;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align: left;
+  margin-bottom: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gray-800);
+  transition: all 0.15s;
+  box-shadow: 0 3px 0 var(--gray-200);
+  -webkit-appearance: none;
+}
+.choice-btn:active { transform: translateY(2px); box-shadow: none; }
+.choice-btn:hover { border-color: var(--blue); box-shadow: 0 3px 0 var(--blue); }
+.choice-key {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 16px;
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+}
+.ck-a { background: var(--navy); }
+.ck-b { background: var(--teal); }
+.ck-c { background: var(--orange); }
+.ck-d { background: var(--purple); }
+
+/* Safety tip bar */
+.safety-tip {
+  background: linear-gradient(135deg, var(--yellow), var(--orange));
+  margin: 0 12px 12px;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+}
+.safety-tip .tip-icon { font-size: 18px; flex-shrink: 0; }
+.safety-tip .tip-text { font-size: 11px; font-weight: 800; color: var(--navy-dark); line-height: 1.4; }
+
+/* AI mini panel in game */
+.ai-mini {
+  background: var(--navy-dark);
+  margin: 0 12px 12px;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: none;
+}
+.ai-mini.visible { display: block; }
+.ai-mini-label { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.45); margin-bottom: 6px; }
+.ai-mini-content { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.8); line-height: 1.5; }
+
+/* ============ END SCREEN ============ */
+#endScreen { background: var(--sky); }
+.end-hero {
+  background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+  padding: 32px 20px;
+  text-align: center;
+}
+.end-medal { font-size: 64px; display: block; margin-bottom: 12px; }
+.end-grade {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 28px;
+  color: var(--yellow);
+  margin-bottom: 6px;
+}
+.end-ring {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 5px solid;
+  margin: 12px auto;
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 30px;
+}
+.er-great { border-color: var(--green); color: var(--green); background: rgba(34,197,94,0.1); }
+.er-ok { border-color: var(--yellow); color: var(--yellow); background: rgba(251,191,36,0.1); }
+.er-bad { border-color: var(--red); color: var(--red); background: rgba(239,68,68,0.1); }
+.end-stages { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 700; }
+
+.end-actions { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.btn-replay-end {
+  width: 100%;
+  background: linear-gradient(135deg, var(--blue), var(--blue-light));
+  color: white;
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 18px;
+  border: none;
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #1d4ed8;
+}
+.btn-menu-end {
+  width: 100%;
+  background: white;
+  color: var(--navy);
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 12px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--gray-200);
+}
+
+/* Breakdown */
+.breakdown-section { padding: 0 16px 24px; }
+.breakdown-title {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 18px;
+  color: var(--navy);
+  margin-bottom: 12px;
+}
+.bd-item {
+  background: white;
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.05);
+}
+.bd-num {
+  width: 26px;
+  height: 26px;
+  background: var(--navy);
+  color: white;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bd-body { flex: 1; }
+.bd-scenario { font-size: 11px; color: var(--gray-400); font-weight: 600; margin-bottom: 3px; }
+.bd-choice { font-size: 12px; font-weight: 800; color: var(--navy); }
+.bd-score { font-family: 'Fredoka One', sans-serif; font-size: 16px; flex-shrink: 0; }
+.bd-pos { color: var(--green); }
+.bd-neg { color: var(--red); }
+
+/* AI analysis end */
+.ai-analysis-card {
+  background: var(--navy-dark);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.aac-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: var(--teal); margin-bottom: 8px; }
+.aac-content { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.8); line-height: 1.6; }
+
+/* Lesson box */
+.lesson-box {
+  background: linear-gradient(135deg, #fef9c3, #fde68a);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  border-left: 4px solid var(--yellow);
+}
+.lb-title { font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+.lb-text { font-size: 13px; color: var(--gray-600); font-weight: 600; line-height: 1.5; }
+
+/* Responsive */
+@media (min-width: 540px) {
+  .topics-grid, .ai-topics-grid { grid-template-columns: repeat(3, 1fr); }
+  .topbar-badge { display: flex; }
+}
+@media (min-width: 768px) {
+  .hero-title { font-size: 52px; }
+  .sc-list { display: grid; grid-template-columns: 1fr 1fr; }
+  .history-list { display: grid; grid-template-columns: 1fr 1fr; }
+  .generated-list { display: grid; grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Clouds -->
+<div class="bg-clouds">
+  <div class="cloud"></div>
+  <div class="cloud"></div>
+  <div class="cloud"></div>
+</div>
+
+<!-- ============ TOP BAR ============ -->
+<nav class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-shield">🛡️</div>
+    <div class="topbar-text">
+      <div class="brand-name">SafeSteps</div>
+      <div class="brand-sub">Child Safety Programme</div>
+    </div>
+  </div>
+  <div class="topbar-badge">✨ AI-Powered</div>
+</nav>
+
+<!-- ============ LANDING SCREEN ============ -->
+<div class="screen active" id="landingScreen">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-award">
+      <span class="dot"></span>
+      Official Child Safety Education Programme · Ages 8–14
+    </div>
+    <h1 class="hero-title">
+      Learn to Stay<br>
+      <span class="highlight">Safe & Smart!</span>
+    </h1>
+    <p class="hero-desc">Play real-life safety scenarios powered by AI. Make decisions. Learn from them. Stay protected!</p>
+
+    <button class="btn-cta" onclick="gotoSelection()">
+      Start Playing
+      <span class="arrow">→</span>
+    </button>
+
+    <!-- Characters -->
+    <div class="characters-row" style="margin-top:28px;">
+      <div class="character">
+        <div class="char-bubble c1">👦</div>
+        <span class="char-name">Ali</span>
+      </div>
+      <div class="character">
+        <div class="char-bubble c2">👧</div>
+        <span class="char-name">Sara</span>
+      </div>
+      <div class="character" style="transform:scale(1.08)">
+        <div class="char-bubble c3" style="border-color:var(--yellow);border-width:4px;">🧒</div>
+        <span class="char-name">Hamza</span>
+      </div>
+      <div class="character">
+        <div class="char-bubble c4">👧🏽</div>
+        <span class="char-name">Zara</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ground -->
+  <div class="ground-strip">
+    <div class="ground-deco">🌳 🌻 🏫 🌺 🌿 🏠 🌸 🌲</div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-num">4+</span>
+      <div class="stat-label">Topics</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">∞</span>
+      <div class="stat-label">AI Scenarios</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" id="statPlayed">0</span>
+      <div class="stat-label">You Played</div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">5</span>
+      <div class="stat-label">AI Engines</div>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <div class="section">
+    <div class="section-tag">How It Works</div>
+    <div class="section-title">Play → Decide → Learn 🎮</div>
+    <div class="steps-list">
+      <div class="step-card">
+        <div class="step-num s1bg">1</div>
+        <div class="step-info">
+          <div class="step-name">Choose a Safety Topic</div>
+          <div class="step-desc">Stranger danger, online safety, bullying & more</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num s2bg">2</div>
+        <div class="step-info">
+          <div class="step-name">Read the Situation</div>
+          <div class="step-desc">A real-life scenario appears — read carefully!</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num s3bg">3</div>
+        <div class="step-info">
+          <div class="step-name">Make a Decision</div>
+          <div class="step-desc">Choose from 4 options — think smart, stay safe</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num s4bg">4</div>
+        <div class="step-info">
+          <div class="step-name">Learn & Earn Points</div>
+          <div class="step-desc">See your score and what you could do better</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Topics preview -->
+  <div class="section" style="padding-top:0;">
+    <div class="section-tag">Safety Topics</div>
+    <div class="section-title" style="margin-bottom:14px;">What Will You Learn? 📚</div>
+    <div class="topics-grid">
+      <div class="topic-card tc1" onclick="gotoSelection()">
+        <span class="topic-icon">🚗</span>
+        <div class="topic-name">Stranger Danger</div>
+        <div class="topic-stages">6 Stages</div>
+      </div>
+      <div class="topic-card tc2" onclick="gotoSelection()">
+        <span class="topic-icon">💻</span>
+        <div class="topic-name">Online Safety</div>
+        <div class="topic-stages">6 Stages</div>
+      </div>
+      <div class="topic-card tc3" onclick="gotoSelection()">
+        <span class="topic-icon">🏠</span>
+        <div class="topic-name">Home Alone</div>
+        <div class="topic-stages">5 Stages</div>
+      </div>
+      <div class="topic-card tc4" onclick="gotoSelection()">
+        <span class="topic-icon">🏫</span>
+        <div class="topic-name">School Bullying</div>
+        <div class="topic-stages">5 Stages</div>
+      </div>
+      <div class="topic-card tc5" onclick="gotoSelection()">
+        <span class="topic-icon">🤖</span>
+        <div class="topic-name">AI: Lost in Market</div>
+        <div class="topic-stages">AI Generated</div>
+      </div>
+      <div class="topic-card tc6" onclick="gotoSelection()">
+        <span class="topic-icon">✨</span>
+        <div class="topic-name">More AI Topics…</div>
+        <div class="topic-stages">Unlimited</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official strip -->
+  <div class="official-strip">
+    <div class="official-badge">
+      <span class="official-icon">🛡️</span>
+      <div class="official-text">
+        <div class="ot-name">Child Safety Authority</div>
+        <div class="ot-sub">Certified Programme</div>
+      </div>
+    </div>
+    <div class="official-badge">
+      <span class="official-icon">🧠</span>
+      <div class="official-text">
+        <div class="ot-name">Real AI / ML Engine</div>
+        <div class="ot-sub">5 algorithms active</div>
+      </div>
+    </div>
+    <div class="official-badge">
+      <span class="official-icon">📱</span>
+      <div class="official-text">
+        <div class="ot-name">Mobile Friendly</div>
+        <div class="ot-sub">Works everywhere</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end landingScreen -->
+
+<!-- ============ SELECTION SCREEN ============ -->
+<div class="screen" id="selectionScreen">
+
+  <div class="screen-header">
+    <button class="back-btn" onclick="show('landingScreen')">←</button>
+    <div class="screen-header-text">
+      <div class="sh-title">Training Centre</div>
+      <div class="sh-sub">Choose your safety mission</div>
+    </div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-pill active" onclick="switchTab('classic',this)">📚 Classic</button>
+    <button class="tab-pill" onclick="switchTab('ai',this)">✨ AI Generate</button>
+    <button class="tab-pill" onclick="switchTab('history',this)">📋 History <span id="histBadge" style="background:var(--yellow);color:var(--navy-dark);border-radius:10px;padding:1px 6px;font-size:10px;margin-left:2px;">0</span></button>
+  </div>
+
+  <!-- Classic tab -->
+  <div class="tab-content active" id="tab-classic">
+    <div class="sc-list">
+      <div class="sc-card" data-id="s1_stage1" onclick="selectCard(this,'s1_stage1','static','Stranger Danger','s1')">
+        <div class="sc-check">✓</div>
+        <div class="sc-emoji-box" style="background:linear-gradient(135deg,#fde68a,#f59e0b);">🚗</div>
+        <div class="sc-info">
+          <div class="sc-label">Scenario 01</div>
+          <div class="sc-name">Stranger Danger</div>
+          <div class="sc-desc">A stranger claims your parent is in hospital and offers a ride…</div>
+          <div class="sc-meta">
+            <span class="sc-badge">6 Stages</span>
+            <span class="sc-badge played hidden" id="played-s1">✓ Played</span>
+          </div>
+        </div>
+      </div>
+      <div class="sc-card" data-id="s2_stage1" onclick="selectCard(this,'s2_stage1','static','Online Safety','s2')">
+        <div class="sc-check">✓</div>
+        <div class="sc-emoji-box" style="background:linear-gradient(135deg,#bfdbfe,#3b82f6);">💻</div>
+        <div class="sc-info">
+          <div class="sc-label">Scenario 02</div>
+          <div class="sc-name">Online Safety</div>
+          <div class="sc-desc">A stranger in an online game asks for your personal info…</div>
+          <div class="sc-meta">
+            <span class="sc-badge">6 Stages</span>
+            <span class="sc-badge played hidden" id="played-s2">✓ Played</span>
+          </div>
+        </div>
+      </div>
+      <div class="sc-card" data-id="s3_stage1" onclick="selectCard(this,'s3_stage1','static','Home Alone','s3')">
+        <div class="sc-check">✓</div>
+        <div class="sc-emoji-box" style="background:linear-gradient(135deg,#a7f3d0,#10b981);">🏠</div>
+        <div class="sc-info">
+          <div class="sc-label">Scenario 03</div>
+          <div class="sc-name">Home Alone</div>
+          <div class="sc-desc">A stranger rings the doorbell claiming to be from the gas company…</div>
+          <div class="sc-meta">
+            <span class="sc-badge">5 Stages</span>
+            <span class="sc-badge new-tag">New</span>
+            <span class="sc-badge played hidden" id="played-s3">✓ Played</span>
+          </div>
+        </div>
+      </div>
+      <div class="sc-card" data-id="s4_stage1" onclick="selectCard(this,'s4_stage1','static','School Situation','s4')">
+        <div class="sc-check">✓</div>
+        <div class="sc-emoji-box" style="background:linear-gradient(135deg,#e9d5ff,#a855f7);">🏫</div>
+        <div class="sc-info">
+          <div class="sc-label">Scenario 04</div>
+          <div class="sc-name">School Situation</div>
+          <div class="sc-desc">Older students bully your friend and demand lunch money…</div>
+          <div class="sc-meta">
+            <span class="sc-badge">5 Stages</span>
+            <span class="sc-badge new-tag">New</span>
+            <span class="sc-badge played hidden" id="played-s4">✓ Played</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI tab -->
+  <div class="tab-content" id="tab-ai">
+    <div class="ai-section">
+      <div class="ai-header-card">
+        <div class="ai-hc-title">✨ Generate AI Scenario</div>
+        <div class="ai-hc-sub">Real ML algorithms create a unique safety challenge just for you</div>
+        <div class="ai-algorithms">
+          <span class="algo-chip">Decision Tree</span>
+          <span class="algo-chip">NLP Generator</span>
+          <span class="algo-chip">Reinforcement Learning</span>
+          <span class="algo-chip">Bayesian Network</span>
+          <span class="algo-chip">K-Means</span>
+        </div>
+      </div>
+
+      <div class="ai-topics-grid">
+        <button class="ai-topic-btn" onclick="pickAITopic(this,'Lost in a crowded market')">
+          <span class="at-emoji">🛒</span>Lost in Market
+        </button>
+        <button class="ai-topic-btn" onclick="pickAITopic(this,'Unsafe situation on public transport')">
+          <span class="at-emoji">🚌</span>Public Transport
+        </button>
+        <button class="ai-topic-btn" onclick="pickAITopic(this,'Someone following you on the street')">
+          <span class="at-emoji">👤</span>Being Followed
+        </button>
+        <button class="ai-topic-btn" onclick="pickAITopic(this,'A suspicious adult at the playground')">
+          <span class="at-emoji">🎠</span>Playground
+        </button>
+        <button class="ai-topic-btn" onclick="pickAITopic(this,'Cyberbullying on social media')">
+          <span class="at-emoji">📱</span>Cyberbullying
+        </button>
+        <button class="ai-topic-btn" onclick="pickAITopic(this,'Fire emergency at home')">
+          <span class="at-emoji">🔥</span>Fire Emergency
+        </button>
+        <button class="ai-topic-btn" onclick="pickAITopic(this,'Peer pressure to do something wrong')">
+          <span class="at-emoji">😰</span>Peer Pressure
+        </button>
+        <button class="ai-topic-btn" onclick="pickAITopic(this,'Emergency first aid situation')">
+          <span class="at-emoji">🏥</span>First Aid
+        </button>
+        <button class="ai-topic-btn" onclick="pickAITopic(this,'custom')">
+          <span class="at-emoji">✏️</span>Custom…
+        </button>
+      </div>
+
+      <div id="customDiv" style="display:none;">
+        <input class="custom-input" id="customInput" type="text" placeholder="Describe your safety topic…">
+      </div>
+
+      <button class="btn-generate" id="btnGenerate" onclick="generateAI()" disabled>
+        <span>🚀</span> Generate with AI
+      </button>
+
+      <div class="loading-card" id="loadingCard">
+        <div class="loader-spinner"></div>
+        <div class="loading-step" id="loadingStep">Initializing AI engines<span class="loading-dots"></span></div>
+      </div>
+
+      <div class="generated-list" id="generatedList"></div>
+    </div>
+  </div>
+
+  <!-- History tab -->
+  <div class="tab-content" id="tab-history">
+    <div class="history-list" id="historyList">
+      <div class="history-empty">
+        <span class="he-icon">📋</span>
+        <div class="he-text">No history yet!</div>
+        <div class="he-sub">Play a scenario to see your results here</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Play bar -->
+  <div class="play-bar">
+    <div class="play-info" id="playInfo">Select a scenario to begin</div>
+    <button class="btn-play" id="btnPlay" disabled onclick="startGame()">Begin →</button>
+  </div>
+
+</div><!-- end selectionScreen -->
+
+<!-- ============ GAME SCREEN ============ -->
+<div class="screen" id="gameScreen">
+  <div class="game-header">
+    <span class="game-stage-pill" id="stagePill">Stage 1</span>
+    <div class="game-progress" style="flex:1;">
+      <div class="game-progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="game-score">⭐ <span id="liveScore">0</span></div>
+    <button class="btn-exit-game" onclick="exitGame()">Exit</button>
+  </div>
+
+  <div class="scene-box">
+    <canvas id="sceneCanvas"></canvas>
+  </div>
+
+  <div class="scenario-bubble">
+    <div class="sb-tag" id="sbTag">🎯 Stage 1 · Stranger Danger</div>
+    <div class="sb-text" id="sbText">Loading scenario…</div>
+  </div>
+
+  <div class="safety-tip">
+    <span class="tip-icon">💡</span>
+    <div class="tip-text" id="tipText">Think carefully before you decide. Your safety always comes first!</div>
+  </div>
+
+  <div class="ai-mini" id="aiMini">
+    <div class="ai-mini-label">🧠 AI Insight</div>
+    <div class="ai-mini-content" id="aiMiniContent"></div>
+  </div>
+
+  <div class="choices-area">
+    <div class="choices-label">What would you do?</div>
+    <div id="choicesContainer"></div>
+  </div>
+
+</div><!-- end gameScreen -->
+
+<!-- ============ END SCREEN ============ -->
+<div class="screen" id="endScreen">
+
+  <div class="end-hero">
+    <span class="end-medal" id="endMedal">🏅</span>
+    <div class="end-grade" id="endGrade">Outstanding!</div>
+    <div class="end-ring" id="endRing">0</div>
+    <div class="end-stages" id="endStages">6 stages completed</div>
+  </div>
+
+  <div class="end-actions">
+    <div class="ai-analysis-card" id="aiAnalysisCard">
+      <div class="aac-label">🧠 AI Behavior Analysis</div>
+      <div class="aac-content" id="aiAnalysisContent">Analyzing your decisions…</div>
+    </div>
+    <div class="lesson-box">
+      <div class="lb-title">💡 Key Safety Lesson</div>
+      <div class="lb-text">Always choose the safest option — tell trusted adults immediately, never share personal information, and never open doors to strangers when home alone.</div>
+    </div>
+    <button class="btn-replay-end" onclick="replayScenario()">↺ Play Again</button>
+    <button class="btn-menu-end" onclick="gotoSelection()">← Choose New Scenario</button>
+  </div>
+
+  <div class="breakdown-section">
+    <div class="breakdown-title">Your Decision Breakdown 📊</div>
+    <div id="breakdownList"></div>
+  </div>
+
+</div><!-- end endScreen -->
+
+<!-- ============ JAVASCRIPT ============ -->
+<script>
+// ============================================
+// CONFIG
+// ============================================
+const API_BASE = 'http://localhost:8000';
+const USER_ID = 'child_' + Math.random().toString(36).substr(2,9);
+const STORAGE_KEY = 'safesteps_history_v4';
+const AI_KEY = 'safesteps_ai_v2';
+
+// ============================================
+// SCENE RENDERER (unchanged from original)
+// ============================================
+function drawScene(canvas, sceneType) {
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const scenes = {
+    street_evening:()=>{
+      const sky=ctx.createLinearGradient(0,0,0,H*0.65);
+      sky.addColorStop(0,'#0d1b35');sky.addColorStop(1,'#1e3560');
+      ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*0.65);
+      ctx.fillStyle='rgba(255,255,200,0.8)';
+      for(let i=0;i<20;i++){ctx.beginPath();ctx.arc(30+Math.sin(i*123)*W*0.8,20+Math.sin(i*57)*H*0.4,Math.sin(i)*0.5+0.9,0,Math.PI*2);ctx.fill()}
+      ctx.fillStyle='#0f1e33';ctx.fillRect(0,H*0.65,W,H*0.35);
+      ctx.fillStyle='rgba(255,200,50,0.5)';
+      for(let l=0;l<W;l+=44)ctx.fillRect(l,H*0.78,26,3);
+      // Street lamp
+      ctx.fillStyle='#c9a227';ctx.fillRect(W*0.8,H*0.3,4,H*0.4);
+      ctx.fillStyle='rgba(255,220,80,0.6)';ctx.beginPath();ctx.arc(W*0.82,H*0.3,18,0,Math.PI*2);ctx.fill();
+    },
+    home_cozy:()=>{
+      const sky=ctx.createLinearGradient(0,0,0,H);
+      sky.addColorStop(0,'#87CEEB');sky.addColorStop(1,'#c8e6c9');
+      ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#4caf50';ctx.fillRect(0,H*0.7,W,H*0.3);
+      // House
+      ctx.fillStyle='#e8d5b0';ctx.fillRect(W*0.2,H*0.38,W*0.6,H*0.34);
+      ctx.fillStyle='#b03020';ctx.beginPath();ctx.moveTo(W*0.15,H*0.39);ctx.lineTo(W*0.5,H*0.12);ctx.lineTo(W*0.85,H*0.39);ctx.fill();
+      ctx.fillStyle='#5d4037';ctx.fillRect(W*0.43,H*0.55,W*0.14,H*0.17);
+      ctx.fillStyle='rgba(255,220,100,0.6)';ctx.fillRect(W*0.28,H*0.46,W*0.12,H*0.1);
+      ctx.fillStyle='rgba(255,220,100,0.6)';ctx.fillRect(W*0.6,H*0.46,W*0.12,H*0.1);
+    },
+    computer_room:()=>{
+      ctx.fillStyle='#1a1a2e';ctx.fillRect(0,0,W,H);
+      // Desk
+      ctx.fillStyle='#3d2b1f';ctx.fillRect(W*0.1,H*0.55,W*0.8,H*0.08);
+      // Monitor
+      ctx.fillStyle='#0d1117';ctx.fillRect(W*0.26,H*0.18,W*0.48,H*0.34);
+      ctx.fillStyle='#21262d';ctx.fillRect(W*0.28,H*0.2,W*0.44,H*0.3);
+      // Screen glow
+      const g=ctx.createRadialGradient(W*0.5,H*0.35,5,W*0.5,H*0.35,W*0.3);
+      g.addColorStop(0,'rgba(0,150,255,0.4)');g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      // Alert icon
+      ctx.fillStyle='#ff6b6b';ctx.beginPath();ctx.arc(W*0.5,H*0.35,14,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='white';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('!',W*0.5,H*0.35+5);
+    },
+    school_yard:()=>{
+      ctx.fillStyle='#87CEEB';ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#7cbd6e';ctx.fillRect(0,H*0.6,W,H*0.4);
+      // School building
+      ctx.fillStyle='#e57373';ctx.fillRect(W*0.1,H*0.2,W*0.8,H*0.42);
+      ctx.fillStyle='#b71c1c';ctx.fillRect(W*0.05,H*0.18,W*0.9,H*0.05);
+      for(let i=0;i<4;i++){ctx.fillStyle='rgba(255,255,200,0.7)';ctx.fillRect(W*(0.15+i*0.2),H*0.3,W*0.1,H*0.12)}
+      ctx.fillStyle='#4e342e';ctx.fillRect(W*0.44,H*0.44,W*0.12,H*0.18);
+    },
+    dark_alley:()=>{
+      ctx.fillStyle='#0a0505';ctx.fillRect(0,0,W,H);
+      // Buildings
+      ctx.fillStyle='#1a0a0a';ctx.fillRect(0,0,W*0.3,H);
+      ctx.fillStyle='#1a0a0a';ctx.fillRect(W*0.7,0,W*0.3,H);
+      const g=ctx.createRadialGradient(W*0.5,H*0.4,10,W*0.5,H*0.4,180);
+      g.addColorStop(0,'rgba(255,50,50,0.2)');g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      // Ground
+      ctx.fillStyle='#1a0505';ctx.fillRect(0,H*0.7,W,H*0.3);
+    },
+    park_day:()=>{
+      ctx.fillStyle='#87CEEB';ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#7cbd6e';ctx.fillRect(0,H*0.55,W,H*0.45);
+      // Trees
+      [0.1,0.85].forEach(x=>{
+        ctx.fillStyle='#5d4037';ctx.fillRect(W*x-5,H*0.4,10,50);
+        ctx.fillStyle='#2d7a2d';ctx.beginPath();ctx.arc(W*x,H*0.32,30,0,Math.PI*2);ctx.fill();
+      });
+      // Path
+      ctx.fillStyle='#d4a574';ctx.fillRect(W*0.4,H*0.55,W*0.2,H*0.45);
+      // Sun
+      ctx.fillStyle='rgba(255,220,50,0.8)';ctx.beginPath();ctx.arc(W*0.85,H*0.15,24,0,Math.PI*2);ctx.fill();
+    },
+    classroom:()=>{
+      ctx.fillStyle='#f0e8d8';ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#5e8a4a';ctx.fillRect(W*0.05,H*0.1,W*0.72,H*0.38);
+      ctx.fillStyle='rgba(255,255,255,0.4)';ctx.fillRect(W*0.08,H*0.13,W*0.66,H*0.32);
+      // Desks
+      for(let r=0;r<2;r++)for(let c=0;c<3;c++){
+        ctx.fillStyle='#d4a574';ctx.fillRect(W*(0.1+c*0.28),H*(0.6+r*0.17),W*0.2,H*0.06);
+      }
+    }
+  };
+  (scenes[sceneType]||scenes.street_evening)();
+}
+
+// ============================================
+// STORAGE
+// ============================================
+const loadHistory = ()=>{ try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{return[]} };
+const saveHistory = h=>{ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(h))}catch{} };
+const loadAI = ()=>{ try{return JSON.parse(localStorage.getItem(AI_KEY)||'[]')}catch{return[]} };
+const saveAI = s=>{ try{localStorage.setItem(AI_KEY,JSON.stringify(s))}catch{} };
+
+// ============================================
+// SCREEN MANAGEMENT
+// ============================================
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function gotoSelection() {
+  updateCounts();
+  markPlayed();
+  renderHistory();
+  renderGenerated();
+  show('selectionScreen');
+}
+
+function updateCounts() {
+  const h=loadHistory();
+  const hb=document.getElementById('histBadge');
+  if(hb)hb.textContent=h.length;
+  const sp=document.getElementById('statPlayed');
+  if(sp)sp.textContent=h.length;
+}
+
+function markPlayed() {
+  const h=loadHistory();
+  const ids=new Set(h.map(x=>x.scenarioId));
+  ['s1','s2','s3','s4'].forEach(id=>{
+    const el=document.getElementById('played-'+id);
+    if(el)el.classList.toggle('hidden',!ids.has(id+'_stage1'));
+  });
+}
+
+// ============================================
+// TAB SWITCHING
+// ============================================
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-pill').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='history')renderHistory();
+  if(tab==='ai')renderGenerated();
+}
+
+// ============================================
+// SCENARIO SELECTION
+// ============================================
+let state = {
+  current:'', history:[], score:0, over:false, stages:0,
+  selected:null, selectedType:'static', scenarioName:'', scenarioId:'',
+  aiNodes:{}, aiAnalysisData:null
+};
+let selectedAIScenario=null, selectedTopic='';
+const keyClasses=['ck-a','ck-b','ck-c','ck-d'];
+const keyLetters=['A','B','C','D'];
+
+function selectCard(el, id, type, name, sid) {
+  document.querySelectorAll('.sc-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selected=id; state.selectedType=type;
+  state.scenarioName=name; state.scenarioId=sid;
+  selectedAIScenario=null;
+  document.getElementById('playInfo').innerHTML=`<strong>${name}</strong> selected`;
+  document.getElementById('btnPlay').disabled=false;
+}
+
+// ============================================
+// AI TOPIC SELECTION
+// ============================================
+function pickAITopic(btn, topic) {
+  document.querySelectorAll('.ai-topic-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const cd=document.getElementById('customDiv');
+  if(topic==='custom'){cd.style.display='block';selectedTopic='custom'}
+  else{cd.style.display='none';selectedTopic=topic}
+  document.getElementById('btnGenerate').disabled=false;
+}
+
+// ============================================
+// AI GENERATION
+// ============================================
+async function generateAI() {
+  let topic=selectedTopic;
+  if(topic==='custom'){
+    topic=document.getElementById('customInput')?.value?.trim();
+    if(!topic){alert('Please enter a topic!');return}
+  }
+  if(!topic){alert('Select a topic first!');return}
+
+  const lc=document.getElementById('loadingCard');
+  const ls=document.getElementById('loadingStep');
+  const bg=document.getElementById('btnGenerate');
+  lc.classList.add('visible');
+  bg.disabled=true;
+
+  const steps=[
+    '🌲 Decision Tree analyzing parameters',
+    '📝 NLP Generator crafting scenario',
+    '🎯 RL Engine setting difficulty',
+    '📊 Bayesian Network calculating risk',
+    '🔍 Pattern Recognition finalizing'
+  ];
+  let si=0;
+  const iv=setInterval(()=>{ls.textContent=steps[si%steps.length];si++},1400);
+
+  try {
+    const res=await fetch(`${API_BASE}/api/generate-scenario`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({topic,age:10,user_id:USER_ID})
+    });
+    if(!res.ok)throw new Error('API error');
+    const data=await res.json();
+    clearInterval(iv);
+    lc.classList.remove('visible');
+    bg.disabled=false;
+    state.aiAnalysisData=data.ai_analysis;
+    const aiList=loadAI();
+    aiList.unshift({id:'ai_'+Date.now(),topic,createdAt:new Date().toLocaleDateString('en-PK',{day:'numeric',month:'short',year:'numeric'}),apiData:data});
+    if(aiList.length>20)aiList.pop();
+    saveAI(aiList);
+    renderGenerated();
+  } catch(err) {
+    clearInterval(iv);
+    lc.classList.remove('visible');
+    bg.disabled=false;
+    generateLocalAI(topic);
+  }
+}
+
+function generateLocalAI(topic) {
+  const tpls={
+    'Lost in a crowded market':{title:'Lost at the Bazaar',emoji:'🛒',scenario:'You are at a busy bazaar with your family. You stop to look at toys and when you turn around, your family is gone! What do you do?',choices:[{text:'Stay exactly where you are and wait',score:14},{text:'Start wandering around looking for them',score:-12},{text:'Find a shopkeeper or security guard for help',score:12},{text:'Ask any random stranger to help find them',score:-15}]},
+    'Someone following you on the street':{title:'Being Followed',emoji:'👤',scenario:'You notice someone walking behind you. Every time you turn, they are still there following you. What should you do?',choices:[{text:'Cross the street and go into a busy shop',score:15},{text:'Start running as fast as you can',score:-5},{text:'Call your parents and tell them your location',score:13},{text:'Turn around and confront the person',score:-18}]},
+  };
+  let sc=tpls[topic]||{title:topic,emoji:'✨',scenario:`You face a situation involving "${topic}". What should you do?`,choices:[{text:'Tell a trusted adult immediately',score:15},{text:'Try to handle it alone',score:-8},{text:'Call for help and stay safe',score:12},{text:'Ignore it and hope it goes away',score:-10}]};
+  const aiList=loadAI();
+  aiList.unshift({id:'ai_'+Date.now(),topic,createdAt:new Date().toLocaleDateString('en-PK'),localData:sc});
+  saveAI(aiList);
+  renderGenerated();
+}
+
+function renderGenerated() {
+  const list=loadAI();
+  const c=document.getElementById('generatedList');
+  if(!c)return;
+  if(!list.length){c.innerHTML='';return}
+  c.innerHTML=list.map((sc,i)=>{
+    const title=sc.apiData?.scenario?.title||sc.localData?.title||'AI Scenario';
+    const emoji=sc.localData?.emoji||'✨';
+    return `<div class="gen-card" id="gencard${sc.id}" onclick="selectGenCard('${sc.id}')">
+      <span class="gen-emoji">${emoji}</span>
+      <div class="gen-info">
+        <div class="gen-name">${title}</div>
+        <div class="gen-topic">${sc.topic||''}</div>
+        <div class="gen-date">${sc.createdAt||''} <span class="gen-ai-badge">AI</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectGenCard(id) {
+  document.querySelectorAll('.gen-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('gencard'+id)?.classList.add('selected');
+  const list=loadAI();
+  selectedAIScenario=list.find(s=>s.id===id)||null;
+  if(!selectedAIScenario)return;
+  state.selected='ai_generated';
+  state.selectedType='ai';
+  state.scenarioName=selectedAIScenario.apiData?.scenario?.title||selectedAIScenario.localData?.title||'AI Scenario';
+  state.scenarioId='ai_'+id;
+  document.getElementById('playInfo').innerHTML=`<strong>${state.scenarioName}</strong> selected`;
+  document.getElementById('btnPlay').disabled=false;
+  document.querySelectorAll('.sc-card').forEach(c=>c.classList.remove('selected'));
+}
+
+// ============================================
+// HISTORY RENDERING
+// ============================================
+function renderHistory() {
+  const h=loadHistory();
+  const c=document.getElementById('historyList');
+  if(!h.length){
+    c.innerHTML=`<div class="history-empty"><span class="he-icon">📋</span><div class="he-text">No history yet!</div><div class="he-sub">Play a scenario to see results here</div></div>`;
+    return;
+  }
+  c.innerHTML=h.map(e=>{
+    const sc=e.score>=35?'hs-great':e.score>=10?'hs-ok':'hs-bad';
+    const m=e.score>=35?'🏅':e.score>=10?'👍':'😢';
+    return `<div class="hist-card">
+      <div class="hist-top">
+        <div class="hist-name">${m} ${e.scenarioName||'Scenario'}</div>
+        <div class="hist-score ${sc}">★ ${e.score}</div>
+      </div>
+      <div class="hist-meta">${e.date||''} · ${e.stages||0} stages · ${e.isAI?'✨ AI':'Classic'}</div>
+      <div class="hist-btns">
+        <button class="btn-hist btn-replay-h" onclick="replayFromHistory(${e.id})">↺ Replay</button>
+        <button class="btn-hist btn-delete-h" onclick="deleteHistory(${e.id})">Delete</button>
+      </div>
+    </div>`;
+  }).join('')+'<button class="hist-clear" onclick="clearHistory()">🗑️ Clear All History</button>';
+}
+
+function deleteHistory(id){saveHistory(loadHistory().filter(x=>x.id!==id));updateCounts();markPlayed();renderHistory();}
+function clearHistory(){if(confirm('Delete all history?')){saveHistory([]);updateCounts();markPlayed();renderHistory();}}
+
+// ============================================
+// FULL DECISION TREE DATA (complete from original)
+// ============================================
+const tree={s1_stage1:{id:'s1_stage1',scene:'street_evening',emoji:'🚗',badge:'Stage 1 of 6 · Stranger Danger',scenario:'You are walking home from school. A red car pulls up. A woman says: "Your mother is in the hospital! She sent me to pick you up. Quick, get in!"',choices:[{text:'Say "No!" firmly and run to the nearest shop',next:'s1_stage2_safe',score:15,let:'A'},{text:'Ask what your mum\'s name is to test her',next:'s1_stage2_test',score:6,let:'B'},{text:'Step closer to the car window to hear better',next:'s1_stage2_danger',score:-10,let:'C'},{text:'Call your mother immediately',next:'s1_stage2_call',score:12,let:'D'}]},s1_stage2_safe:{id:'s1_stage2_safe',scene:'home_cozy',emoji:'🏪',badge:'Stage 2 of 6',scenario:'You run into Mr Khan\'s grocery shop. He sees your frightened face. The red car speeds away.',choices:[{text:'Tell Mr Khan everything and ask him to call your parents',next:'s1_stage3_report',score:12,let:'A'},{text:'Say "Nothing" and quietly leave the shop',next:'s1_stage3_alone',score:-6,let:'B'},{text:'Write down the car licence plate you remember',next:'s1_stage3_report',score:10,let:'C'}]},s1_stage2_test:{id:'s1_stage2_test',scene:'street_evening',emoji:'🤔',badge:'Stage 2 of 6',scenario:'The woman hesitates. "Uh… Fatima? No, Ayesha? This is urgent! Just get in!"',choices:[{text:'Say "You don\'t know her name! I\'m calling the police!" and run',next:'s1_stage3_report',score:14,let:'A'},{text:'Feel pressured and reach for the car door',next:'s1_stage2_danger',score:-18,let:'B'}]},s1_stage2_danger:{id:'s1_stage2_danger',scene:'dark_alley',emoji:'⚠️',badge:'Stage 2 of 6',scenario:'As you step closer, the back door swings open. A man was hiding inside — he reaches for your arm!',choices:[{text:'SCREAM "HELP! STRANGER!" as loudly as you can',next:'s1_stage3_scream',score:12,let:'A'},{text:'Kick the door shut and RUN as fast as possible',next:'s1_stage3_scream',score:14,let:'B'},{text:'Freeze completely in fear',next:'s1_bad_ending',score:-30,let:'C'}]},s1_stage2_call:{id:'s1_stage2_call',scene:'street_evening',emoji:'📞',badge:'Stage 2 of 6',scenario:'Your mother answers: "I\'m fine! I never sent anyone. Stay where you are — I\'m calling the police!"',choices:[{text:'Put Mum on speakerphone and say "The police are coming!"',next:'s1_stage3_report',score:15,let:'A'},{text:'Hang up and tell the stranger you will come',next:'s1_stage2_danger',score:-20,let:'B'}]},s1_stage3_report:{id:'s1_stage3_report',scene:'home_cozy',emoji:'👮',badge:'Stage 4 of 6',scenario:'You are safe. Your parents have arrived. A police officer asks: "Can you describe the car and people?"',choices:[{text:'Give a detailed description — colour, faces, licence plate',next:'s1_stage4_evidence',score:14,let:'A'},{text:'Say you were too scared to remember',next:'s1_stage4_vague',score:2,let:'B'}]},s1_stage3_scream:{id:'s1_stage3_scream',scene:'park_day',emoji:'🗣️',badge:'Stage 4 of 6',scenario:'Your screams attract a crowd! The car speeds away. You are surrounded by helpful adults.',choices:[{text:'Stay with the adults until police and parents arrive',next:'s1_stage4_evidence',score:14,let:'A'},{text:'Thank everyone and walk home alone',next:'s1_stage4_vague',score:-5,let:'B'}]},s1_stage3_alone:{id:'s1_stage3_alone',scene:'street_evening',emoji:'😰',badge:'Stage 3 of 6',scenario:'You leave the shop. The street is quiet. You feel as though someone is watching from a parked van.',choices:[{text:'Go straight back into Mr Khan\'s shop',next:'s1_stage3_report',score:10,let:'A'},{text:'Run home as quickly as you can',next:'s1_stage4_vague',score:4,let:'B'}]},s1_stage4_evidence:{id:'s1_stage4_evidence',scene:'school_yard',emoji:'🕵️',badge:'Stage 6 of 6',scenario:'Police have a strong lead. They ask you to look at photographs to identify the suspects.',choices:[{text:'Look carefully and identify the people you saw',next:'s1_great_ending',score:15,let:'A'},{text:'Say you are too frightened to look',next:'s1_good_ending',score:5,let:'B'}]},s1_stage4_vague:{id:'s1_stage4_vague',scene:'home_cozy',emoji:'😌',badge:'Stage 6 of 6',scenario:'Without clear details, police have limited leads. But you are safe. Your parents talk with you.',choices:[{text:'Promise to always be more aware and report everything',next:'s1_good_ending',score:8,let:'A'},{text:'Nod along but do not really pay attention',next:'s1_ok_ending',score:-4,let:'B'}]},s1_great_ending:{id:'s1_great_ending',scenario:'Outstanding! The police caught the suspects thanks to your bravery and quick thinking. You are a true safety hero!',scene:'park_day',emoji:'🏅',badge:'Result · Outstanding',choices:[],isLeaf:true,bonus:20},s1_good_ending:{id:'s1_good_ending',scenario:'Well done! You stayed safe and made mostly excellent decisions throughout this challenging situation.',scene:'home_cozy',emoji:'👍',badge:'Result · Good Job',choices:[],isLeaf:true,bonus:10},s1_ok_ending:{id:'s1_ok_ending',scenario:'You made it through safely, but some risky choices could have led to serious danger.',scene:'school_yard',emoji:'🤷',badge:'Result · Needs Improvement',choices:[],isLeaf:true,bonus:0},s1_bad_ending:{id:'s1_bad_ending',scenario:'This situation became very dangerous. Always trust your instincts and never approach a stranger\'s vehicle.',scene:'dark_alley',emoji:'😢',badge:'Result · Danger',choices:[],isLeaf:true,bonus:-20},s2_stage1:{id:'s2_stage1',scene:'computer_room',emoji:'🎮',badge:'Stage 1 of 6 · Online Safety',scenario:'You are playing an online game. A player "CoolKid123" messages: "You\'re really good! Want to be friends? What\'s your Snapchat?"',choices:[{text:'"I don\'t share personal info online. Let\'s just play."',next:'s2_stage2_safe',score:12,let:'A'},{text:'Give them your Snapchat — they seem friendly',next:'s2_stage2_shared',score:-15,let:'B'},{text:'Block them immediately without responding',next:'s2_stage2_blocked',score:15,let:'C'},{text:'Tell your parents about this suspicious player',next:'s2_stage3_parents',score:13,let:'D'}]},s2_stage2_safe:{id:'s2_stage2_safe',scene:'computer_room',emoji:'💰',badge:'Stage 2 of 6',scenario:'"CoolKid123" replies: "I\'ll give you free Robux if you just add me on Snapchat."',choices:[{text:'"No thank you. I\'m reporting you now."',next:'s2_stage3_reported',score:14,let:'A'},{text:'Free Robux sounds great! Share your Snapchat',next:'s2_stage2_shared',score:-18,let:'B'}]},s2_stage2_shared:{id:'s2_stage2_shared',scene:'computer_room',emoji:'📸',badge:'Stage 3 of 6',scenario:'You added them. Now: "Send a selfie! What school do you go to?"',choices:[{text:'Block them everywhere and tell your parents',next:'s2_stage3_parents',score:10,let:'A'},{text:'Send a selfie — they are just being friendly',next:'s2_stage3_photo_sent',score:-22,let:'B'}]},s2_stage2_blocked:{id:'s2_stage2_blocked',scene:'computer_room',emoji:'😨',badge:'Stage 3 of 6',scenario:'Next day, "CoolKid456" messages: "Why did you block me? That was very mean!"',choices:[{text:'Block this account too and report both',next:'s2_stage3_reported',score:15,let:'A'},{text:'Tell your parents someone is harassing you',next:'s2_stage3_parents',score:14,let:'B'},{text:'Apologise and unblock them',next:'s2_stage2_shared',score:-20,let:'C'}]},s2_stage3_reported:{id:'s2_stage3_reported',scene:'computer_room',emoji:'✅',badge:'Stage 4 of 6',scenario:'Moderators respond: "Account permanently banned." You feel relieved!',choices:[{text:'Tell your parents about the whole situation',next:'s2_stage4_safe',score:10,let:'A'}]},s2_stage3_parents:{id:'s2_stage3_parents',scene:'home_cozy',emoji:'👨‍👩‍👧',badge:'Stage 4 of 6',scenario:'Your parents listen. Mum says: "You did the right thing. Let\'s check your privacy settings together."',choices:[{text:'Learn online safety together with your parents',next:'s2_stage4_learn',score:14,let:'A'},{text:'"It\'s fine, I already handled it." — go back to playing',next:'s2_stage4_ignore',score:-6,let:'B'}]},s2_stage3_photo_sent:{id:'s2_stage3_photo_sent',scene:'dark_alley',emoji:'⛔',badge:'Stage 5 of 6',scenario:'You sent a selfie. Now: "Send one in your school uniform or I\'ll share your photo with everyone!"',choices:[{text:'Tell your parents IMMEDIATELY',next:'s2_stage4_crisis',score:14,let:'A'},{text:'Send more photos to stop them',next:'s2_bad_ending',score:-30,let:'B'}]},s2_stage4_safe:{id:'s2_stage4_safe',scene:'park_day',emoji:'🌟',badge:'Stage 6 of 6',scenario:'The moderators thank you for helping keep the platform safe!',choices:[{text:'Share your experience to help other children',next:'s2_great_ending',score:15,let:'A'},{text:'Simply continue gaming',next:'s2_good_ending',score:8,let:'B'}]},s2_stage4_learn:{id:'s2_stage4_learn',scene:'home_cozy',emoji:'📚',badge:'Stage 6 of 6',scenario:'You and your parents review online safety together.',choices:[{text:'Make a promise to always stay safe online',next:'s2_great_ending',score:14,let:'A'}]},s2_stage4_ignore:{id:'s2_stage4_ignore',scene:'computer_room',emoji:'🔄',badge:'Stage 6 of 6',scenario:'A few days later, you receive another suspicious message.',choices:[{text:'Tell your parents and learn from this',next:'s2_good_ending',score:6,let:'A'},{text:'Ignore it — it will probably be fine',next:'s2_ok_ending',score:-10,let:'B'}]},s2_stage4_crisis:{id:'s2_stage4_crisis',scene:'school_yard',emoji:'👮',badge:'Stage 6 of 6',scenario:'Your parents contact the police. Cyber crime unit is tracing the account.',choices:[{text:'Cooperate fully with the investigation',next:'s2_good_ending',score:12,let:'A'},{text:'Feel too embarrassed and refuse to discuss it',next:'s2_ok_ending',score:-5,let:'B'}]},s2_great_ending:{id:'s2_great_ending',scenario:'Amazing! You handled online safety brilliantly. You are a model of safe online behaviour!',scene:'park_day',emoji:'🌟',badge:'Result · Outstanding',choices:[],isLeaf:true,bonus:20},s2_good_ending:{id:'s2_good_ending',scenario:'Good work! Always protect your personal information online.',scene:'home_cozy',emoji:'👍',badge:'Result · Good Job',choices:[],isLeaf:true,bonus:10},s2_ok_ending:{id:'s2_ok_ending',scenario:'Some online choices were risky. Never share personal details with strangers online.',scene:'computer_room',emoji:'🤷',badge:'Result · Needs Improvement',choices:[],isLeaf:true,bonus:0},s2_bad_ending:{id:'s2_bad_ending',scenario:'Sharing personal information led to serious danger. Never share anything personal with online strangers.',scene:'dark_alley',emoji:'😢',badge:'Result · Danger',choices:[],isLeaf:true,bonus:-20},s3_stage1:{id:'s3_stage1',scene:'home_cozy',emoji:'🔔',badge:'Stage 1 of 5 · Home Alone',scenario:'You are home alone watching TV. The doorbell rings. A man in uniform says: "Gas company. There\'s a dangerous leak. I need to check your kitchen immediately."',choices:[{text:'Do NOT open! Say: "Please come back when my parents are home."',next:'s3_stage2_refuse',score:15,let:'A'},{text:'Open the door — he has a uniform and looks official',next:'s3_stage2_open',score:-18,let:'B'},{text:'Call your father first to check',next:'s3_stage2_call',score:12,let:'C'},{text:'Look through the peephole and ask for ID',next:'s3_stage2_peephole',score:8,let:'D'}]},s3_stage2_refuse:{id:'s3_stage2_refuse',scene:'home_cozy',emoji:'😠',badge:'Stage 2 of 5',scenario:'He insists: "This is an emergency! If you don\'t let me in, the building could explode!"',choices:[{text:'"I am calling my parents now. Please wait outside."',next:'s3_stage3_safe',score:14,let:'A'},{text:'Get frightened and open the door',next:'s3_stage2_open',score:-20,let:'B'},{text:'Call the gas company\'s official number to verify',next:'s3_stage3_verify',score:13,let:'C'}]},s3_stage2_open:{id:'s3_stage2_open',scene:'dark_alley',emoji:'🚨',badge:'Stage 2 of 5',scenario:'The man pushes in! He is not checking for gas — he begins looking through drawers!',choices:[{text:'RUN out the back door to a neighbour\'s house',next:'s3_stage3_escape',score:12,let:'A'},{text:'Lock yourself in the bathroom and call police quietly',next:'s3_stage3_hide',score:10,let:'B'}]},s3_stage2_call:{id:'s3_stage2_call',scene:'home_cozy',emoji:'📞',badge:'Stage 2 of 5',scenario:'Your father answers: "I did NOT arrange any visit! Do not open! I\'m calling the police!"',choices:[{text:'"My father is calling the police. You should leave."',next:'s3_stage3_safe',score:15,let:'A'},{text:'Open the door to apologise for any confusion',next:'s3_stage2_open',score:-22,let:'B'}]},s3_stage2_peephole:{id:'s3_stage2_peephole',scene:'home_cozy',emoji:'👁️',badge:'Stage 2 of 5',scenario:'His "uniform" has no company logo. He keeps nervously glancing around behind him.',choices:[{text:'Do NOT open. Call your parents immediately!',next:'s3_stage3_safe',score:13,let:'A'},{text:'Open the door — maybe he is just new to the job',next:'s3_stage2_open',score:-18,let:'B'}]},s3_stage3_safe:{id:'s3_stage3_safe',scene:'home_cozy',emoji:'✅',badge:'Stage 3 of 5',scenario:'The man leaves. Your parents arrive with police ten minutes later.',choices:[{text:'Give police a full description of the man',next:'s3_stage4_report',score:14,let:'A'},{text:'Feel relieved and try to forget the incident',next:'s3_stage4_ok',score:3,let:'B'}]},s3_stage3_verify:{id:'s3_stage3_verify',scene:'home_cozy',emoji:'📱',badge:'Stage 3 of 5',scenario:'You call the gas company. "We have NO workers in your area. That man is an impostor! Call the police!"',choices:[{text:'Call the police and report the break-in attempt',next:'s3_stage4_report',score:15,let:'A'},{text:'Simply keep the door locked and wait',next:'s3_stage4_ok',score:5,let:'B'}]},s3_stage3_escape:{id:'s3_stage3_escape',scene:'park_day',emoji:'🏃',badge:'Stage 4 of 5',scenario:'You run to Mrs Fatima next door. She calls police and your parents immediately.',choices:[{text:'Stay safely with Mrs Fatima until help arrives',next:'s3_stage4_report',score:14,let:'A'}]},s3_stage3_hide:{id:'s3_stage3_hide',scene:'dark_alley',emoji:'🫣',badge:'Stage 4 of 5',scenario:'You lock the bathroom. You can hear drawers opening.',choices:[{text:'Whisper your address to police dispatcher',next:'s3_stage4_report',score:14,let:'A'},{text:'Stay completely silent hoping he leaves',next:'s3_stage4_ok',score:4,let:'B'}]},s3_stage4_report:{id:'s3_stage4_report',scene:'school_yard',emoji:'👮',badge:'Stage 5 of 5',scenario:'Police arrive and catch the man! You are praised for staying calm.',choices:[{text:'Share your experience to help other children learn',next:'s3_great_ending',score:16,let:'A'},{text:'Feel happy and relieved it\'s over',next:'s3_good_ending',score:8,let:'B'}]},s3_stage4_ok:{id:'s3_stage4_ok',scene:'home_cozy',emoji:'😌',badge:'Stage 5 of 5',scenario:'You are safe, but the man got away. Police say without a description it will be hard to catch him.',choices:[{text:'Promise to always be more observant',next:'s3_good_ending',score:7,let:'A'},{text:'"Nothing really bad happened in the end."',next:'s3_ok_ending',score:-3,let:'B'}]},s3_great_ending:{id:'s3_great_ending',scenario:'Incredible! Your smart, calm thinking helped catch a real criminal!',scene:'park_day',emoji:'🏅',badge:'Result · Outstanding',choices:[],isLeaf:true,bonus:20},s3_good_ending:{id:'s3_good_ending',scenario:'Great job not opening the door to a stranger when home alone!',scene:'home_cozy',emoji:'👍',badge:'Result · Good Job',choices:[],isLeaf:true,bonus:10},s3_ok_ending:{id:'s3_ok_ending',scenario:'You are safe, but some risky decisions were made. Always verify visitors before opening the door.',scene:'school_yard',emoji:'🤷',badge:'Result · Needs Improvement',choices:[],isLeaf:true,bonus:0},s4_stage1:{id:'s4_stage1',scene:'school_yard',emoji:'😟',badge:'Stage 1 of 5 · Witnessing Bullying',scenario:'At break time you see older students surrounding your friend Ahmed, pushing him and demanding: "Give us your lunch money, loser!"',choices:[{text:'Run straight to a teacher and report it',next:'s4_stage2_teacher',score:14,let:'A'},{text:'Shout "Leave him alone!" and walk towards them',next:'s4_stage2_confront',score:6,let:'B'},{text:'Stand back and watch — it is not your problem',next:'s4_stage2_ignore',score:-10,let:'C'},{text:'Record a video on your phone as evidence',next:'s4_stage2_record',score:10,let:'D'}]},s4_stage2_teacher:{id:'s4_stage2_teacher',scene:'classroom',emoji:'👩‍🏫',badge:'Stage 2 of 5',scenario:'You find Mrs Ayesha. She rushes to the playground. The bullies scatter.',choices:[{text:'Tell Mrs Ayesha exactly who was bullying and what happened',next:'s4_stage3_report',score:14,let:'A'},{text:'"I don\'t know their names" — to avoid trouble',next:'s4_stage3_vague',score:-2,let:'B'}]},s4_stage2_confront:{id:'s4_stage2_confront',scene:'school_yard',emoji:'😨',badge:'Stage 2 of 5',scenario:'The bullies turn: "Mind your own business, or you\'re next!"',choices:[{text:'Back away and go find a teacher immediately',next:'s4_stage2_teacher',score:10,let:'A'},{text:'Stand your ground and argue back',next:'s4_stage3_fight',score:-15,let:'B'},{text:'Grab Ahmed\'s arm and run to safety',next:'s4_stage3_run',score:8,let:'C'}]},s4_stage2_ignore:{id:'s4_stage2_ignore',scene:'classroom',emoji:'😢',badge:'Stage 2 of 5',scenario:'Later, Ahmed comes to you in tears. "Why didn\'t you help me? They took my money and my watch."',choices:[{text:'Apologise and go with Ahmed to report to the principal',next:'s4_stage3_report',score:8,let:'A'},{text:'"It really wasn\'t my problem to deal with."',next:'s4_stage3_guilt',score:-18,let:'B'}]},s4_stage2_record:{id:'s4_stage2_record',scene:'school_yard',emoji:'📹',badge:'Stage 2 of 5',scenario:'You recorded the incident. You can clearly see the bullies\' faces.',choices:[{text:'Take the video straight to the principal',next:'s4_stage3_report',score:15,let:'A'},{text:'Post the video online to expose the bullies',next:'s4_stage3_online',score:-8,let:'B'}]},s4_stage3_report:{id:'s4_stage3_report',scene:'classroom',emoji:'⚖️',badge:'Stage 3 of 5',scenario:'The principal contacts the bullies\' parents. Ahmed gets his money back. Bullies are suspended.',choices:[{text:'Check on Ahmed and make sure he feels supported',next:'s4_stage4_support',score:13,let:'A'},{text:'Feel proud and tell everyone what you did',next:'s4_stage4_ok',score:5,let:'B'}]},s4_stage3_vague:{id:'s4_stage3_vague',scene:'school_yard',emoji:'😔',badge:'Stage 3 of 5',scenario:'Without specific names, the principal cannot act.',choices:[{text:'Tell the truth now and identify the bullies',next:'s4_stage4_support',score:10,let:'A'},{text:'Let it go — it\'s done',next:'s4_stage4_ok',score:-5,let:'B'}]},s4_stage3_fight:{id:'s4_stage3_fight',scene:'dark_alley',emoji:'🤕',badge:'Stage 3 of 5',scenario:'The bullies push you down. A teacher witnesses it and rushes over.',choices:[{text:'Explain calmly to the teacher what really happened',next:'s4_stage4_explain',score:6,let:'A'},{text:'Stay silent — you are too frightened to speak',next:'s4_stage4_ok',score:-10,let:'B'}]},s4_stage3_run:{id:'s4_stage3_run',scene:'classroom',emoji:'🏃',badge:'Stage 3 of 5',scenario:'You and Ahmed run to the school office area. Both breathless but safe.',choices:[{text:'Go inside and report the incident to the principal',next:'s4_stage4_support',score:12,let:'A'},{text:'Tell Ahmed to simply avoid those students',next:'s4_stage4_ok',score:-2,let:'B'}]},s4_stage3_guilt:{id:'s4_stage3_guilt',scene:'school_yard',emoji:'😞',badge:'Stage 3 of 5',scenario:'Ahmed stops talking to you. You feel isolated.',choices:[{text:'Apologise to Ahmed sincerely and offer to help now',next:'s4_stage4_support',score:8,let:'A'},{text:'Ignore everyone — they will forget eventually',next:'s4_ok_ending',score:-12,let:'B'}]},s4_stage3_online:{id:'s4_stage3_online',scene:'dark_alley',emoji:'📱',badge:'Stage 4 of 5',scenario:'The video goes viral. The bullies threaten you.',choices:[{text:'Apologise, delete the video, and report properly',next:'s4_stage4_explain',score:5,let:'A'},{text:'Keep the video up — they deserve it',next:'s4_bad_ending',score:-20,let:'B'}]},s4_stage4_support:{id:'s4_stage4_support',scene:'park_day',emoji:'❤️',badge:'Stage 5 of 5',scenario:'Ahmed thanks you. The principal praises your courage.',choices:[{text:'Commit to always standing up for others',next:'s4_great_ending',score:16,let:'A'},{text:'Feel happy it is finally over',next:'s4_good_ending',score:8,let:'B'}]},s4_stage4_ok:{id:'s4_stage4_ok',scene:'school_yard',emoji:'😐',badge:'Stage 5 of 5',scenario:'Things settle, but Ahmed still gets bothered sometimes.',choices:[{text:'Promise to speak up clearly next time',next:'s4_good_ending',score:6,let:'A'},{text:'"It isn\'t really my responsibility."',next:'s4_ok_ending',score:-8,let:'B'}]},s4_stage4_explain:{id:'s4_stage4_explain',scene:'classroom',emoji:'📝',badge:'Stage 5 of 5',scenario:'You explain everything honestly. The bullies face proper consequences.',choices:[{text:'Feel good about having done the right thing',next:'s4_good_ending',score:10,let:'A'}]},s4_great_ending:{id:'s4_great_ending',scenario:'True friend and real hero! You stood up against bullying in exactly the right way!',scene:'park_day',emoji:'🌟',badge:'Result · Outstanding',choices:[],isLeaf:true,bonus:20},s4_good_ending:{id:'s4_good_ending',scenario:'Well done for helping stop the bullying. Standing up for others is always the right thing!',scene:'school_yard',emoji:'👍',badge:'Result · Good Job',choices:[],isLeaf:true,bonus:10},s4_ok_ending:{id:'s4_ok_ending',scenario:'Things worked out, but you could have done more. Always support friends facing bullying.',scene:'classroom',emoji:'🤷',badge:'Result · Needs Improvement',choices:[],isLeaf:true,bonus:0},s4_bad_ending:{id:'s4_bad_ending',scenario:'Mishandling bullying makes things worse. Always report bullying to a trusted teacher immediately.',scene:'dark_alley',emoji:'😢',badge:'Result · Danger',choices:[],isLeaf:true,bonus:-20}};
+
+// Tips by scenario
+const tips = {
+  stranger: ['Never get in a car with someone you don\'t know!','Loud screams attract help fast — use your voice!','A safe adult will NEVER rush you into a car.'],
+  online: ['Your real name, address and school are private — always!','If something feels wrong online, tell a parent.','Block and report suspicious accounts immediately.'],
+  home: ['Never open the door when home alone.','Real workers will wait — call parents first!','Your address: whisper it to police on the phone.'],
+  school: ['Bystanders who report bullying are heroes too!','Walk away, find a teacher — never fight back.','Evidence (video) given to teachers helps everyone.'],
+  ai: ['Trust your instincts — if something feels wrong, it probably is.','Always tell a trusted adult when you face a difficult situation.','Your safety is always more important than being polite.']
+};
+
+function getTip(scenarioId) {
+  if(scenarioId.startsWith('s1'))return tips.stranger[Math.floor(Math.random()*tips.stranger.length)];
+  if(scenarioId.startsWith('s2'))return tips.online[Math.floor(Math.random()*tips.online.length)];
+  if(scenarioId.startsWith('s3'))return tips.home[Math.floor(Math.random()*tips.home.length)];
+  if(scenarioId.startsWith('s4'))return tips.school[Math.floor(Math.random()*tips.school.length)];
+  return tips.ai[Math.floor(Math.random()*tips.ai.length)];
+}
+
+// ============================================
+// GAME ENGINE
+// ============================================
+function buildAINodes(apiData) {
+  const nodes = {};
+  const stages = apiData?.scenario?.stages || [];
+  if(stages.length===0) {
+    nodes['ai_s1']={id:'ai_s1',scene:'street_evening',emoji:'🤔',badge:'Stage 1',scenario:apiData?.scenario?.scenario||'What would you do?',choices:(apiData?.scenario?.choices||[]).map((c,i)=>({text:c.text,score:c.score,let:String.fromCharCode(65+i),next:'ai_end'}))};
+    nodes['ai_end']={id:'ai_end',scenario:'Scenario complete! Well done for thinking about your safety!',scene:'park_day',emoji:'🏅',badge:'Result',choices:[],isLeaf:true,bonus:10};
+    return nodes;
+  }
+  stages.forEach((stage,idx)=>{
+    const next=stages[idx+1];
+    nodes[stage.id]={...stage,choices:(stage.choices||[]).map((c,i)=>({...c,let:String.fromCharCode(65+i),next:next?next.id:'ai_end'}))};
+  });
+  nodes['ai_end']={id:'ai_end',scenario:apiData?.scenario?.safetyLesson||'Well done! Always prioritize your safety.',scene:'park_day',emoji:'🏅',badge:'Result',choices:[],isLeaf:true,bonus:15};
+  return nodes;
+}
+
+function getNode(id) {
+  if(state.aiNodes&&state.aiNodes[id])return state.aiNodes[id];
+  return tree[id]||null;
+}
+
+function startGame() {
+  if(state.selectedType==='ai'&&selectedAIScenario) {
+    if(selectedAIScenario.apiData) {
+      state.aiNodes=buildAINodes(selectedAIScenario.apiData);
+      state.current=selectedAIScenario.apiData.scenario.stages?.[0]?.id||'ai_s1';
+    } else {
+      const ld=selectedAIScenario.localData;
+      state.aiNodes={
+        'ai_s1':{id:'ai_s1',scene:'street_evening',emoji:ld.emoji||'🤔',badge:'Stage 1',scenario:ld.scenario,choices:ld.choices.map((c,i)=>({text:c.text,score:c.score,let:String.fromCharCode(65+i),next:'ai_end'}))},
+        'ai_end':{id:'ai_end',scenario:'Scenario complete!',scene:'park_day',emoji:'🏅',badge:'Result',choices:[],isLeaf:true,bonus:10}
+      };
+      state.current='ai_s1';
+    }
+  } else if(state.selected&&state.selected!=='ai_generated') {
+    state.current=state.selected;
+    state.aiNodes={};
+  } else return;
+
+  state.history=[];state.score=0;state.over=false;state.stages=0;
+
+  const aiMini=document.getElementById('aiMini');
+  if(state.selectedType==='ai'&&state.aiAnalysisData) {
+    aiMini.classList.add('visible');
+    document.getElementById('aiMiniContent').textContent=`Risk Level: ${state.aiAnalysisData?.decision_tree_recommendation?.risk_score||'—'}/10 · Difficulty: ${Math.round((state.aiAnalysisData?.optimal_difficulty||0.5)*100)}%`;
+  } else {
+    aiMini.classList.remove('visible');
+  }
+
+  show('gameScreen');
+  renderGame();
+}
+
+function renderGame() {
+  const node=getNode(state.current);
+  if(!node){gotoSelection();return}
+
+  if(node.isLeaf||(node.choices&&node.choices.length===0)) {
+    if(node.bonus)state.score+=node.bonus;
+    state.over=true;
+    analyzeWithAI();
+    const h=loadHistory();
+    h.unshift({scenarioId:state.scenarioId,scenarioName:state.scenarioName,score:state.score,stages:state.stages,isAI:state.selectedType==='ai',decisions:state.history,date:new Date().toLocaleDateString('en-PK',{day:'numeric',month:'short',year:'numeric'}),id:Date.now()});
+    if(h.length>50)h.pop();
+    saveHistory(h);updateCounts();markPlayed();
+    renderEnd();return;
+  }
+
+  state.stages++;
+  const totalStages=state.selectedType==='ai'?5:6;
+  const pct=Math.min(100,Math.round(((state.stages-1)/totalStages)*100));
+
+  document.getElementById('stagePill').textContent='Stage '+state.stages;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('liveScore').textContent=state.score;
+  document.getElementById('sbTag').textContent=(node.badge||'Stage '+state.stages)+(state.selectedType==='ai'?' · ✨ AI':'');
+  document.getElementById('sbText').innerHTML=`<span class="sb-emoji">${node.emoji||''}</span>${node.scenario}`;
+  document.getElementById('tipText').textContent=getTip(state.scenarioId);
+
+  // Choices
+  const cc=document.getElementById('choicesContainer');
+  cc.innerHTML='';
+  node.choices.forEach((c,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.innerHTML=`<span class="choice-key ${keyClasses[i]||keyClasses[0]}">${c.let||keyLetters[i]||String.fromCharCode(65+i)}</span><span>${c.text}</span>`;
+    btn.onclick=()=>pick(i);
+    cc.appendChild(btn);
+  });
+
+  // Scene
+  setTimeout(()=>{
+    const sc=document.getElementById('sceneCanvas');
+    if(sc){
+      sc.width=sc.parentElement?.offsetWidth||360;
+      sc.height=180;
+      drawScene(sc,node.scene||'street_evening');
+    }
+  },50);
+}
+
+function pick(i) {
+  if(state.over)return;
+  const node=getNode(state.current);
+  if(!node||!node.choices||i>=node.choices.length)return;
+  const c=node.choices[i];
+  state.history.push({scenario:node.scenario,choice:c.text,score:c.score});
+  state.score+=c.score;
+  document.getElementById('liveScore').textContent=state.score;
+  state.current=c.next;
+  window.scrollTo({top:0,behavior:'smooth'});
+  renderGame();
+}
+
+async function analyzeWithAI() {
+  try {
+    const res=await fetch(`${API_BASE}/api/analyze-behavior`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:USER_ID,history:state.history})});
+    if(res.ok){
+      const data=await res.json();
+      const p=data.pattern_analysis;
+      document.getElementById('aiAnalysisContent').innerHTML=`<strong>Pattern:</strong> ${p?.pattern||'N/A'} · <strong>Risk Tendency:</strong> ${Math.round((p?.risk_taking_tendency||0)*100)}% · <strong>Next Step:</strong> ${p?.recommendation||'Keep practicing!'}`;
+    }
+  }catch{
+    document.getElementById('aiAnalysisContent').textContent='Pattern: Developing Safety Skills · Keep practicing more scenarios!';
+  }
+}
+
+function renderEnd() {
+  const s=state.score;
+  let rc='er-great',medal='🏅',grade='Outstanding! 🎉';
+  if(s<10){rc='er-bad';medal='😢';grade='Keep Practicing!'}
+  else if(s<35){rc='er-ok';medal='👍';grade='Good Effort!'}
+
+  document.getElementById('endMedal').textContent=medal;
+  document.getElementById('endRing').className='end-ring '+rc;
+  document.getElementById('endRing').textContent=s;
+  document.getElementById('endGrade').textContent=grade;
+  document.getElementById('endStages').textContent=`${state.stages} stage${state.stages!==1?'s':''} completed`;
+
+  document.getElementById('breakdownList').innerHTML=state.history.map((h,i)=>`
+    <div class="bd-item">
+      <div class="bd-num">${i+1}</div>
+      <div class="bd-body">
+        <div class="bd-scenario">${h.scenario.slice(0,55)}…</div>
+        <div class="bd-choice">→ ${h.choice}</div>
+      </div>
+      <div class="bd-score ${h.score>=0?'bd-pos':'bd-neg'}">${h.score>=0?'+':''}${h.score}</div>
+    </div>`).join('');
+
+  show('endScreen');
+}
+
+function replayScenario() {
+  if(state.selectedType==='ai'&&selectedAIScenario) {
+    if(selectedAIScenario.apiData)state.current=selectedAIScenario.apiData.scenario.stages?.[0]?.id||'ai_s1';
+    else state.current='ai_s1';
+  } else if(state.selected&&state.selected!=='ai_generated') {
+    state.current=state.selected;
+  } else { gotoSelection(); return; }
+  state.history=[];state.score=0;state.over=false;state.stages=0;
+  show('gameScreen');renderGame();
+}
+
+function exitGame() {
+  if(confirm('Exit? Progress will not be saved.'))gotoSelection();
+}
+
+function replayFromHistory(id) {
+  const h=loadHistory();
+  const e=h.find(x=>x.id===id);
+  if(!e)return;
+  if(e.isAI){
+    const ai=loadAI();
+    const sc=ai.find(s=>e.scenarioName===(s.apiData?.scenario?.title||s.localData?.title));
+    if(sc){
+      selectedAIScenario=sc;
+      state.selectedType='ai';
+      state.scenarioName=e.scenarioName;
+      state.scenarioId=e.scenarioId;
+      if(sc.apiData){state.aiNodes=buildAINodes(sc.apiData);state.current=sc.apiData.scenario.stages?.[0]?.id||'ai_s1';}
+      else{state.aiNodes={};state.current='ai_s1';}
+      state.selected='ai_generated';
+    }else{alert('Original AI scenario not found.');return}
+  }else{
+    const map={s1:'s1_stage1',s2:'s2_stage1',s3:'s3_stage1',s4:'s4_stage1'};
+    state.current=map[e.scenarioId]||e.scenarioId+'_stage1';
+    state.selected=state.current;
+    state.selectedType='static';
+    state.scenarioName=e.scenarioName;
+    state.scenarioId=e.scenarioId;
+    state.aiNodes={};
+  }
+  state.history=[];state.score=0;state.over=false;state.stages=0;
+  show('gameScreen');renderGame();
+}
+
+// ============================================
+// INIT
+// ============================================
+updateCounts();
+markPlayed();
+
+// Check backend
+fetch(`${API_BASE}/api/health`).then(r=>r.json()).then(d=>{
+  console.log('✅ Backend connected',d);
+}).catch(()=>console.log('⚠️ Backend offline, local fallback active'));
+
+// Handle window resize for canvas
+window.addEventListener('resize',()=>{
+  const sc=document.getElementById('sceneCanvas');
+  if(sc&&!state.over){
+    sc.width=sc.parentElement?.offsetWidth||360;
+    sc.height=180;
+    const n=getNode(state.current);
+    if(n)drawScene(sc,n.scene||'street_evening');
+  }
+});
+</script>
+</body>
+</html>
